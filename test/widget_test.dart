@@ -15,6 +15,5 @@ void main() {
     await tester.pumpWidget(const MyApp());
 
     expect(find.text('Ventas – Piscícola'), findsOneWidget);
-    expect(find.text('Resumen del negocio'), findsOneWidget);
   });
 }

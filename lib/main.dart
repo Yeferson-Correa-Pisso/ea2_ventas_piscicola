@@ -1,6 +1,7 @@
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
 import 'providers/producto_provider.dart';
 import 'providers/venta_provider.dart';
 import 'screens/inicio_page.dart';
@@ -23,24 +24,16 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => ProductoProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => VentaProvider(),
-        ),
+        ChangeNotifierProvider(create: (_) => ProductoProvider()),
+        ChangeNotifierProvider(create: (_) => VentaProvider()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Ventas – Piscícola',
         theme: ThemeData(
           useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.teal,
-          ),
-          appBarTheme: const AppBarTheme(
-            centerTitle: false,
-          ),
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+          appBarTheme: const AppBarTheme(centerTitle: false),
         ),
         home: const PaginaPrincipal(),
       ),
@@ -58,8 +51,8 @@ class PaginaPrincipal extends StatefulWidget {
 class _PaginaPrincipalState extends State<PaginaPrincipal> {
   int _indiceSeleccionado = 0;
 
-  final List<Widget> _pantallas = [
-    const InicioPage(),
+  List<Widget> get _pantallas => [
+    InicioPage(activa: _indiceSeleccionado == 0),
     const ProductosPage(),
     const VentasPage(),
   ];
@@ -67,10 +60,7 @@ class _PaginaPrincipalState extends State<PaginaPrincipal> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _indiceSeleccionado,
-        children: _pantallas,
-      ),
+      body: IndexedStack(index: _indiceSeleccionado, children: _pantallas),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _indiceSeleccionado,
         onDestinationSelected: (indice) {

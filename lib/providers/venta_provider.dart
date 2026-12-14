@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../database/database_helper.dart';
@@ -11,11 +10,15 @@ class VentaProvider extends ChangeNotifier {
 
   bool _cargando = false;
 
+  int _cantidadVentasHoy = 0;
+
   double _totalVendidoHoy = 0;
 
   List<Map<String, dynamic>> get historialVentas => _historialVentas;
 
   bool get cargando => _cargando;
+
+  int get cantidadVentasHoy => _cantidadVentasHoy;
 
   double get totalVendidoHoy => _totalVendidoHoy;
 
@@ -24,8 +27,7 @@ class VentaProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _historialVentas =
-          await _database.obtenerHistorialVentas();
+      _historialVentas = await _database.obtenerHistorialVentas();
     } finally {
       _cargando = false;
       notifyListeners();
@@ -40,8 +42,9 @@ class VentaProvider extends ChangeNotifier {
         '${ahora.month.toString().padLeft(2, '0')}-'
         '${ahora.day.toString().padLeft(2, '0')}';
 
-    _totalVendidoHoy =
-        await _database.totalVendidoEnFecha(fecha);
+    final resumen = await _database.obtenerResumenVentasEnFecha(fecha);
+    _cantidadVentasHoy = resumen['cantidad_ventas']!.toInt();
+    _totalVendidoHoy = resumen['total_vendido']!.toDouble();
 
     notifyListeners();
   }

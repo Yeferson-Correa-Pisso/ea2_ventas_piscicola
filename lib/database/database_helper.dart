@@ -213,19 +213,30 @@ class DatabaseHelper {
     ''');
   }
 
-  Future<double> totalVendidoEnFecha(String fecha) async {
+  Future<Map<String, num>> obtenerResumenVentasEnFecha(String fecha) async {
     final db = await database;
 
     final resultado = await db.rawQuery(
       '''
-      SELECT COALESCE(SUM(total), 0) AS total
+      SELECT
+        COUNT(*) AS cantidad_ventas,
+        COALESCE(SUM(total), 0) AS total_vendido
       FROM ventas
       WHERE fecha LIKE ?
       ''',
       ['$fecha%'],
     );
 
-    return (resultado.first['total'] as num).toDouble();
+    return {
+      'cantidad_ventas': resultado.first['cantidad_ventas'] as int,
+      'total_vendido': (resultado.first['total_vendido'] as num).toDouble(),
+    };
+  }
+
+  Future<double> totalVendidoEnFecha(String fecha) async {
+    final resumen = await obtenerResumenVentasEnFecha(fecha);
+
+    return resumen['total_vendido']!.toDouble();
   }
 
   Future<Map<String, int>> obtenerResumenProductos() async {
@@ -233,14 +244,20 @@ class DatabaseHelper {
 
     final resultado = await db.rawQuery('''
       SELECT
+        COUNT(*) AS total,
         COUNT(CASE WHEN activo = 1 THEN 1 END) AS activos,
-        COUNT(CASE WHEN activo = 1 AND stock <= 5 THEN 1 END) AS stock_bajo
+        COUNT(CASE WHEN stock BETWEEN 1 AND 5 THEN 1 END) AS stock_bajo,
+        COUNT(CASE WHEN stock = 0 THEN 1 END) AS agotados,
+        COUNT(CASE WHEN stock > 5 THEN 1 END) AS disponibles
       FROM productos
     ''');
 
     return {
+      'total': resultado.first['total'] as int,
       'activos': resultado.first['activos'] as int,
       'stock_bajo': resultado.first['stock_bajo'] as int,
+      'agotados': resultado.first['agotados'] as int,
+      'disponibles': resultado.first['disponibles'] as int,
     };
   }
 }

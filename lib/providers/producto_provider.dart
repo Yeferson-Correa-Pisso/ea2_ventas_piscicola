@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../database/database_helper.dart';
@@ -8,9 +7,18 @@ class ProductoProvider extends ChangeNotifier {
   final DatabaseHelper _database = DatabaseHelper.instance;
 
   List<Producto> _productos = [];
+  Map<String, int> _resumenProductos = const {
+    'total': 0,
+    'activos': 0,
+    'disponibles': 0,
+    'stock_bajo': 0,
+    'agotados': 0,
+  };
   bool _cargando = false;
 
   List<Producto> get productos => _productos;
+
+  Map<String, int> get resumenProductos => _resumenProductos;
 
   bool get cargando => _cargando;
 
@@ -42,6 +50,7 @@ class ProductoProvider extends ChangeNotifier {
         busqueda: busqueda,
         categoria: categoria,
       );
+      _resumenProductos = await _database.obtenerResumenProductos();
     } finally {
       _cargando = false;
       notifyListeners();
@@ -59,8 +68,7 @@ class ProductoProvider extends ChangeNotifier {
   }
 
   Future<bool> eliminarProducto(int id) async {
-    final cantidadVentas =
-        await _database.contarVentasProducto(id);
+    final cantidadVentas = await _database.contarVentasProducto(id);
 
     if (cantidadVentas > 0) {
       return false;
