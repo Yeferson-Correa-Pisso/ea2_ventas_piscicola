@@ -1,15 +1,23 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:ea2_ventas_piscicola/database/database_helper.dart';
 import 'package:ea2_ventas_piscicola/models/producto.dart';
 import 'package:ea2_ventas_piscicola/models/venta.dart';
 import 'package:ea2_ventas_piscicola/providers/producto_provider.dart';
 
+import 'test_database.dart';
+
 void main() {
-  setUpAll(() {
-    sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfiNoIsolate;
+  late Directory databaseDirectory;
+
+  setUpAll(() async {
+    databaseDirectory = await configureTestDatabase('database-helper');
+  });
+
+  tearDownAll(() async {
+    await closeTestDatabase(databaseDirectory);
   });
 
   final database = DatabaseHelper.instance;

@@ -1,17 +1,25 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:ea2_ventas_piscicola/models/producto.dart';
 import 'package:ea2_ventas_piscicola/providers/producto_provider.dart';
 import 'package:ea2_ventas_piscicola/screens/producto_form_page.dart';
 import 'package:ea2_ventas_piscicola/widgets/etiqueta_stock.dart';
 
+import 'test_database.dart';
+
 void main() {
-  setUpAll(() {
-    sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfiNoIsolate;
+  late Directory databaseDirectory;
+
+  setUpAll(() async {
+    databaseDirectory = await configureTestDatabase('producto-provider');
+  });
+
+  tearDownAll(() async {
+    await closeTestDatabase(databaseDirectory);
   });
 
   test(

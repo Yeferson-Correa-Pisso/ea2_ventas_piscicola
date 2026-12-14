@@ -10,9 +10,7 @@ void main() {
     databaseFactory = databaseFactoryFfiNoIsolate;
   });
 
-  testWidgets('la aplicación muestra la pantalla de inicio', (
-    tester,
-  ) async {
+  testWidgets('la aplicación muestra la pantalla de inicio', (tester) async {
     await initializeDateFormatting('es_CO', null);
     await tester.pumpWidget(const MyApp());
 
