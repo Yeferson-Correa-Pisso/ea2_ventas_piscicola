@@ -6,8 +6,7 @@ operaciones principales funcionan sin conexión a internet.
 
 ## Datos de la evidencia
 
-- Aprendiz: Yeferson Correa Pisso
-.
+- Aprendiz: Yeferson Correa Pisso.
 - Ficha: 3410385.
 - Unidad productiva: Piscícola.
 
