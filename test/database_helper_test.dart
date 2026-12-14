@@ -4,6 +4,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ea2_ventas_piscicola/database/database_helper.dart';
 import 'package:ea2_ventas_piscicola/models/producto.dart';
 import 'package:ea2_ventas_piscicola/models/venta.dart';
+import 'package:ea2_ventas_piscicola/providers/producto_provider.dart';
 
 void main() {
   setUpAll(() {
@@ -125,6 +126,10 @@ void main() {
         ),
         hasLength(1),
       );
+
+      final provider = ProductoProvider();
+      expect(await provider.eliminarProducto(id), isFalse);
+      expect(await database.obtenerProductos(busqueda: nombre), hasLength(1));
     },
   );
 }
