@@ -1,12 +1,12 @@
-
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../models/producto.dart';
 import '../models/venta.dart';
 import '../providers/producto_provider.dart';
 import '../providers/venta_provider.dart';
+import '../utils/formatos.dart';
+import '../utils/validadores.dart';
 
 class VentaFormPage extends StatefulWidget {
   const VentaFormPage({super.key});
@@ -23,11 +23,7 @@ class _VentaFormPageState extends State<VentaFormPage> {
   String _medioPago = 'Efectivo';
   bool _guardando = false;
 
-  final List<String> _mediosPago = [
-    'Efectivo',
-    'Transferencia',
-    'Otro',
-  ];
+  final List<String> _mediosPago = ['Efectivo', 'Transferencia', 'Otro'];
 
   int get _cantidad {
     return int.tryParse(_cantidadController.text) ?? 0;
@@ -56,14 +52,6 @@ class _VentaFormPageState extends State<VentaFormPage> {
     super.dispose();
   }
 
-  String _formatearDinero(double valor) {
-    return NumberFormat.currency(
-      locale: 'es_CO',
-      symbol: '\$',
-      decimalDigits: 0,
-    ).format(valor);
-  }
-
   Future<void> _registrarVenta() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -74,9 +62,7 @@ class _VentaFormPageState extends State<VentaFormPage> {
     if (_cantidad > producto.stock) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'La cantidad supera las existencias disponibles.',
-          ),
+          content: Text('La cantidad supera las existencias disponibles.'),
         ),
       );
       return;
@@ -86,8 +72,7 @@ class _VentaFormPageState extends State<VentaFormPage> {
       _guardando = true;
     });
 
-    final ahora = DateTime.now();
-    final fecha = DateFormat('yyyy-MM-dd').format(ahora);
+    final fecha = fechaHoy();
 
     final venta = Venta(
       productoId: producto.id!,
@@ -111,9 +96,7 @@ class _VentaFormPageState extends State<VentaFormPage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Venta registrada correctamente.'),
-        ),
+        const SnackBar(content: Text('Venta registrada correctamente.')),
       );
 
       Navigator.pop(context, true);
@@ -139,17 +122,13 @@ class _VentaFormPageState extends State<VentaFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Registrar venta'),
-      ),
+      appBar: AppBar(title: const Text('Registrar venta')),
       body: Consumer<ProductoProvider>(
         builder: (context, provider, child) {
           final productos = provider.productosParaVenta;
 
           if (provider.cargando) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (productos.isEmpty) {
@@ -192,8 +171,7 @@ class _VentaFormPageState extends State<VentaFormPage> {
 
           if (_productoSeleccionado != null &&
               !productos.any(
-                (producto) =>
-                    producto.id == _productoSeleccionado!.id,
+                (producto) => producto.id == _productoSeleccionado!.id,
               )) {
             _productoSeleccionado = null;
           }
@@ -208,9 +186,7 @@ class _VentaFormPageState extends State<VentaFormPage> {
                   Text(
                     'Información de la venta',
                     style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 20),
 
@@ -258,9 +234,7 @@ class _VentaFormPageState extends State<VentaFormPage> {
                           children: [
                             const Text(
                               'Información del producto',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 10),
                             Text(
@@ -270,7 +244,7 @@ class _VentaFormPageState extends State<VentaFormPage> {
                             const SizedBox(height: 6),
                             Text(
                               'Precio unitario: '
-                              '${_formatearDinero(_productoSeleccionado!.precio)}',
+                              '${formatoPesos(_productoSeleccionado!.precio)}',
                             ),
                             const SizedBox(height: 6),
                             Text(
@@ -296,22 +270,10 @@ class _VentaFormPageState extends State<VentaFormPage> {
                     onChanged: (valor) {
                       setState(() {});
                     },
-                    validator: (valor) {
-                      final cantidad = int.tryParse(
-                        valor?.trim() ?? '',
-                      );
-
-                      if (cantidad == null || cantidad <= 0) {
-                        return 'Ingresa una cantidad mayor que cero.';
-                      }
-
-                      if (_productoSeleccionado != null &&
-                          cantidad > _productoSeleccionado!.stock) {
-                        return 'No hay suficientes existencias.';
-                      }
-
-                      return null;
-                    },
+                    validator: (valor) => validarCantidad(
+                      valor,
+                      stockDisponible: _productoSeleccionado?.stock,
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -323,10 +285,7 @@ class _VentaFormPageState extends State<VentaFormPage> {
                       border: OutlineInputBorder(),
                     ),
                     items: _mediosPago.map((medio) {
-                      return DropdownMenuItem(
-                        value: medio,
-                        child: Text(medio),
-                      );
+                      return DropdownMenuItem(value: medio, child: Text(medio));
                     }).toList(),
                     onChanged: (valor) {
                       if (valor == null) return;
@@ -349,7 +308,7 @@ class _VentaFormPageState extends State<VentaFormPage> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            _formatearDinero(_total),
+                            formatoPesos(_total),
                             style: const TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
@@ -367,20 +326,14 @@ class _VentaFormPageState extends State<VentaFormPage> {
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.point_of_sale),
                     label: Text(
-                      _guardando
-                          ? 'Registrando...'
-                          : 'Confirmar venta',
+                      _guardando ? 'Registrando...' : 'Confirmar venta',
                     ),
                     style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 16,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                   ),
                 ],

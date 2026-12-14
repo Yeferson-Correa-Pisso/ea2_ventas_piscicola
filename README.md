@@ -6,7 +6,8 @@ operaciones principales funcionan sin conexión a internet.
 
 ## Datos de la evidencia
 
-- Aprendiz: completar con el nombre del aprendiz.
+- Aprendiz: Yeferson Correa Pisso
+.
 - Ficha: 3410385.
 - Unidad productiva: Piscícola.
 
@@ -92,5 +93,7 @@ simuladas como evidencia.
 - `lib/providers/`: estado compartido.
 - `lib/screens/`: pantallas.
 - `lib/widgets/`: componentes reutilizables.
+- `lib/utils/formatos.dart`: formatos de precios y fechas.
+- `lib/utils/validadores.dart`: validaciones compartidas de formularios.
 - `docs/bocetos/`: diseños de referencia.
 - `docs/capturas/`: capturas pendientes de la aplicación funcionando.

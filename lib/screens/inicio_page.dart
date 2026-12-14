@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/producto_provider.dart';
 import '../providers/venta_provider.dart';
+import '../utils/formatos.dart';
 import '../widgets/tarjeta_resumen.dart';
 import 'productos_page.dart';
 import 'venta_form_page.dart';
@@ -94,14 +94,6 @@ class _InicioPageState extends State<InicioPage> {
     }
   }
 
-  String _formatearDinero(double valor) {
-    return NumberFormat.currency(
-      locale: 'es_CO',
-      symbol: '\$',
-      decimalDigits: 0,
-    ).format(valor);
-  }
-
   Widget _construirTarjetas(
     BuildContext context,
     List<TarjetaResumen> tarjetas,
@@ -138,10 +130,7 @@ class _InicioPageState extends State<InicioPage> {
 
   @override
   Widget build(BuildContext context) {
-    final fechaActual = DateFormat(
-      'EEEE, d \'de\' MMMM \'de\' y',
-      'es_CO',
-    ).format(DateTime.now());
+    final fechaActual = formatoFechaLarga(DateTime.now());
 
     return Scaffold(
       appBar: AppBar(
@@ -226,7 +215,7 @@ class _InicioPageState extends State<InicioPage> {
                   ),
                   TarjetaResumen(
                     titulo: 'Total vendido hoy',
-                    valor: _formatearDinero(ventaProvider.totalVendidoHoy),
+                    valor: formatoPesos(ventaProvider.totalVendidoHoy),
                     icono: Icons.point_of_sale,
                     color: colores.primary,
                   ),

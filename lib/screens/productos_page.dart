@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../models/producto.dart';
 import '../providers/producto_provider.dart';
+import '../utils/formatos.dart';
 import '../widgets/etiqueta_stock.dart';
 import 'producto_form_page.dart';
 
@@ -48,14 +48,6 @@ class _ProductosPageState extends State<ProductosPage> {
           ? null
           : _categoriaSeleccionada,
     );
-  }
-
-  String _formatearPrecio(double precio) {
-    return NumberFormat.currency(
-      locale: 'es_CO',
-      symbol: '\$',
-      decimalDigits: 0,
-    ).format(precio);
   }
 
   Future<void> _abrirFormulario({Producto? producto}) async {
@@ -171,7 +163,7 @@ class _ProductosPageState extends State<ProductosPage> {
               ),
               subtitle: Text(
                 '${producto.categoria} · '
-                'Precio: ${_formatearPrecio(producto.precio)}',
+                'Precio: ${formatoPesos(producto.precio)}',
               ),
               onTap: () => _abrirFormulario(producto: producto),
               trailing: PopupMenuButton<String>(

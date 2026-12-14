@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/producto.dart';
 import '../providers/producto_provider.dart';
+import '../utils/validadores.dart';
 
 class ProductoFormPage extends StatefulWidget {
   final Producto? producto;
@@ -166,17 +167,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   border: OutlineInputBorder(),
                 ),
                 textCapitalization: TextCapitalization.words,
-                validator: (valor) {
-                  if (valor == null || valor.trim().isEmpty) {
-                    return 'Ingresa el nombre del producto.';
-                  }
-
-                  if (valor.trim().length < 3) {
-                    return 'El nombre debe tener al menos 3 caracteres.';
-                  }
-
-                  return null;
-                },
+                validator: validarNombre,
               ),
 
               const SizedBox(height: 16),
@@ -221,21 +212,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                validator: (valor) {
-                  if (valor == null || valor.trim().isEmpty) {
-                    return 'Ingresa el precio.';
-                  }
-
-                  final precio = double.tryParse(
-                    valor.trim().replaceAll(',', '.'),
-                  );
-
-                  if (precio == null || precio <= 0) {
-                    return 'Ingresa un precio válido mayor que cero.';
-                  }
-
-                  return null;
-                },
+                validator: validarPrecio,
               ),
 
               const SizedBox(height: 16),
@@ -250,17 +227,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                 ),
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                validator: (valor) {
-                  if (valor == null || valor.trim().isEmpty) {
-                    return 'Ingresa la cantidad disponible.';
-                  }
-
-                  if (int.tryParse(valor.trim()) == null) {
-                    return 'Ingresa una cantidad válida.';
-                  }
-
-                  return null;
-                },
+                validator: validarStock,
               ),
 
               const SizedBox(height: 16),
