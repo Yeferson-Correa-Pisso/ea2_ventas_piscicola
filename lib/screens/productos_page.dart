@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -16,8 +15,7 @@ class ProductosPage extends StatefulWidget {
 }
 
 class _ProductosPageState extends State<ProductosPage> {
-  final TextEditingController _busquedaController =
-      TextEditingController();
+  final TextEditingController _busquedaController = TextEditingController();
 
   final List<String> _categorias = [
     'Todas',
@@ -45,11 +43,11 @@ class _ProductosPageState extends State<ProductosPage> {
 
   Future<void> _buscarProductos() async {
     await context.read<ProductoProvider>().cargarProductos(
-          busqueda: _busquedaController.text.trim(),
-          categoria: _categoriaSeleccionada == 'Todas'
-              ? null
-              : _categoriaSeleccionada,
-        );
+      busqueda: _busquedaController.text.trim(),
+      categoria: _categoriaSeleccionada == 'Todas'
+          ? null
+          : _categoriaSeleccionada,
+    );
   }
 
   String _formatearPrecio(double precio) {
@@ -64,9 +62,7 @@ class _ProductosPageState extends State<ProductosPage> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ProductoFormPage(
-          producto: producto,
-        ),
+        builder: (context) => ProductoFormPage(producto: producto),
       ),
     );
 
@@ -102,17 +98,15 @@ class _ProductosPageState extends State<ProductosPage> {
     if (confirmar != true || !mounted) return;
 
     try {
-      final eliminado = await context
-          .read<ProductoProvider>()
-          .eliminarProducto(producto.id!);
+      final eliminado = await context.read<ProductoProvider>().eliminarProducto(
+        producto.id!,
+      );
 
       if (!mounted) return;
 
       if (eliminado) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Producto eliminado correctamente.'),
-          ),
+          const SnackBar(content: Text('Producto eliminado correctamente.')),
         );
       } else {
         final desactivar = await showDialog<bool>(
@@ -139,9 +133,7 @@ class _ProductosPageState extends State<ProductosPage> {
         );
 
         if (desactivar == true && mounted) {
-          await context
-              .read<ProductoProvider>()
-              .desactivarProducto(producto);
+          await context.read<ProductoProvider>().desactivarProducto(producto);
 
           if (!mounted) return;
 
@@ -158,9 +150,7 @@ class _ProductosPageState extends State<ProductosPage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No fue posible realizar la operación.'),
-        ),
+        const SnackBar(content: Text('No fue posible realizar la operación.')),
       );
     }
   }
@@ -173,63 +163,50 @@ class _ProductosPageState extends State<ProductosPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        producto.nombre,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(producto.categoria),
-                    ],
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                producto.nombre,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                '${producto.categoria} · '
+                'Precio: ${_formatearPrecio(producto.precio)}',
+              ),
+              onTap: () => _abrirFormulario(producto: producto),
+              trailing: PopupMenuButton<String>(
+                onSelected: (opcion) {
+                  if (opcion == 'editar') {
+                    _abrirFormulario(producto: producto);
+                  } else if (opcion == 'eliminar') {
+                    _eliminarProducto(producto);
+                  }
+                },
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 'editar',
+                    child: Row(
+                      children: [
+                        Icon(Icons.edit_outlined),
+                        SizedBox(width: 8),
+                        Text('Editar'),
+                      ],
+                    ),
                   ),
-                ),
-                PopupMenuButton<String>(
-                  onSelected: (opcion) {
-                    if (opcion == 'editar') {
-                      _abrirFormulario(producto: producto);
-                    } else if (opcion == 'eliminar') {
-                      _eliminarProducto(producto);
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    const PopupMenuItem(
-                      value: 'editar',
-                      child: Row(
-                        children: [
-                          Icon(Icons.edit_outlined),
-                          SizedBox(width: 8),
-                          Text('Editar'),
-                        ],
-                      ),
+                  const PopupMenuItem(
+                    value: 'eliminar',
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete_outline),
+                        SizedBox(width: 8),
+                        Text('Eliminar'),
+                      ],
                     ),
-                    const PopupMenuItem(
-                      value: 'eliminar',
-                      child: Row(
-                        children: [
-                          Icon(Icons.delete_outline),
-                          SizedBox(width: 8),
-                          Text('Eliminar'),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
             const Divider(),
-            Text(
-              'Precio: ${_formatearPrecio(producto.precio)}',
-            ),
-            const SizedBox(height: 6),
             Row(
               children: [
                 Expanded(
@@ -259,9 +236,7 @@ class _ProductosPageState extends State<ProductosPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Productos'),
-      ),
+      appBar: AppBar(title: const Text('Productos')),
       body: Column(
         children: [
           Padding(
@@ -318,9 +293,7 @@ class _ProductosPageState extends State<ProductosPage> {
             child: Consumer<ProductoProvider>(
               builder: (context, provider, child) {
                 if (provider.cargando) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
+                  return const Center(child: CircularProgressIndicator());
                 }
 
                 if (provider.productos.isEmpty) {
@@ -335,16 +308,10 @@ class _ProductosPageState extends State<ProductosPage> {
                           color: Colors.grey,
                         ),
                         SizedBox(height: 16),
-                        Center(
-                          child: Text(
-                            'No hay productos registrados.',
-                          ),
-                        ),
+                        Center(child: Text('No hay productos registrados.')),
                         SizedBox(height: 8),
                         Center(
-                          child: Text(
-                            'Agrega un producto para comenzar.',
-                          ),
+                          child: Text('Agrega un producto para comenzar.'),
                         ),
                       ],
                     ),
@@ -354,9 +321,7 @@ class _ProductosPageState extends State<ProductosPage> {
                 return RefreshIndicator(
                   onRefresh: _buscarProductos,
                   child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: provider.productos.length,
                     itemBuilder: (context, index) {
                       final producto = provider.productos[index];

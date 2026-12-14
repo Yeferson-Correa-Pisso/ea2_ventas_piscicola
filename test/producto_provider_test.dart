@@ -163,4 +163,47 @@ void main() {
     expect(find.text('Stock bajo'), findsNWidgets(2));
     expect(find.text('Disponible'), findsOneWidget);
   });
+
+  testWidgets('valida mínimo tres caracteres y avisa si el nombre se repite', (
+    tester,
+  ) async {
+    final provider = ProductoProvider();
+    final nombreExistente =
+        'Producto duplicado ${DateTime.now().microsecondsSinceEpoch}';
+    await provider.agregarProducto(
+      Producto(
+        nombre: nombreExistente,
+        categoria: 'Pescado fresco',
+        precio: 1000,
+        stock: 5,
+        unidadMedida: 'Kg',
+      ),
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: provider,
+        child: const MaterialApp(home: ProductoFormPage()),
+      ),
+    );
+
+    final campos = find.byType(TextFormField);
+    await tester.enterText(campos.at(0), 'AB');
+    await tester.enterText(campos.at(1), '1200');
+    await tester.enterText(campos.at(2), '3');
+    final guardar = find.text('Guardar producto');
+    await tester.ensureVisible(guardar);
+    await tester.tap(guardar);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('El nombre debe tener al menos 3 caracteres.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(campos.at(0), nombreExistente);
+    await tester.ensureVisible(guardar);
+    await tester.tap(guardar);
+    await tester.pumpAndSettle();
+    expect(find.text('Ya existe un producto con ese nombre.'), findsOneWidget);
+  });
 }

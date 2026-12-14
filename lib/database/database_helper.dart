@@ -213,6 +213,17 @@ class DatabaseHelper {
     ''');
   }
 
+  Future<double> obtenerTotalHistorialVentas() async {
+    final db = await database;
+
+    final resultado = await db.rawQuery('''
+      SELECT COALESCE(SUM(total), 0) AS total_vendido
+      FROM ventas
+    ''');
+
+    return (resultado.first['total_vendido'] as num).toDouble();
+  }
+
   Future<Map<String, num>> obtenerResumenVentasEnFecha(String fecha) async {
     final db = await database;
 

@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import '../providers/producto_provider.dart';
 import '../providers/venta_provider.dart';
 import '../widgets/tarjeta_resumen.dart';
+import 'productos_page.dart';
+import 'venta_form_page.dart';
+import 'ventas_page.dart';
 
 class InicioPage extends StatefulWidget {
   final bool activa;
@@ -77,6 +80,17 @@ class _InicioPageState extends State<InicioPage> {
           _cargandoPanel = false;
         });
       }
+    }
+  }
+
+  Future<void> _abrirPantalla(Widget pantalla) async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(builder: (_) => pantalla),
+    );
+
+    if (mounted) {
+      await _cargarInformacion();
     }
   }
 
@@ -217,6 +231,39 @@ class _InicioPageState extends State<InicioPage> {
                     color: colores.primary,
                   ),
                 ]),
+                const SizedBox(height: 24),
+                Text(
+                  'Accesos directos',
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.inventory_2_outlined),
+                        title: const Text('Productos'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _abrirPantalla(const ProductosPage()),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.point_of_sale),
+                        title: const Text('Registrar venta'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _abrirPantalla(const VentaFormPage()),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.receipt_long_outlined),
+                        title: const Text('Historial de ventas'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _abrirPantalla(const VentasPage()),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 24),
                 Text(
                   'Resumen del inventario',

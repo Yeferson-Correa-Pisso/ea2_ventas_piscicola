@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -9,10 +8,7 @@ import '../providers/producto_provider.dart';
 class ProductoFormPage extends StatefulWidget {
   final Producto? producto;
 
-  const ProductoFormPage({
-    super.key,
-    this.producto,
-  });
+  const ProductoFormPage({super.key, this.producto});
 
   @override
   State<ProductoFormPage> createState() => _ProductoFormPageState();
@@ -25,19 +21,9 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
   final _precioController = TextEditingController();
   final _stockController = TextEditingController();
 
-  final List<String> _categorias = [
-    'Pescado fresco',
-    'Filetes',
-    'Procesados',
-  ];
+  final List<String> _categorias = ['Pescado fresco', 'Filetes', 'Procesados'];
 
-  final List<String> _unidades = [
-    'Unidad',
-    'Kg',
-    'Libra',
-    'Litro',
-    'Paquete',
-  ];
+  final List<String> _unidades = ['Unidad', 'Kg', 'Libra', 'Litro', 'Paquete'];
 
   String? _categoriaSeleccionada;
   String? _unidadSeleccionada;
@@ -94,9 +80,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
       id: widget.producto?.id,
       nombre: _nombreController.text.trim(),
       categoria: _categoriaSeleccionada!,
-      precio: double.parse(
-        _precioController.text.trim().replaceAll(',', '.'),
-      ),
+      precio: double.parse(_precioController.text.trim().replaceAll(',', '.')),
       stock: int.parse(_stockController.text.trim()),
       unidadMedida: _unidadSeleccionada!,
       activo: _activo,
@@ -132,7 +116,13 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error al guardar: $error'),
+          content: Text(
+            error.toString().toLowerCase().contains(
+                  'unique constraint failed: productos.nombre',
+                )
+                ? 'Ya existe un producto con ese nombre.'
+                : 'Error al guardar: $error',
+          ),
           duration: const Duration(seconds: 8),
         ),
       );
@@ -149,9 +139,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          _esEdicion ? 'Editar producto' : 'Nuevo producto',
-        ),
+        title: Text(_esEdicion ? 'Editar producto' : 'Nuevo producto'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -183,8 +171,8 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                     return 'Ingresa el nombre del producto.';
                   }
 
-                  if (valor.trim().length < 2) {
-                    return 'El nombre debe tener al menos 2 caracteres.';
+                  if (valor.trim().length < 3) {
+                    return 'El nombre debe tener al menos 3 caracteres.';
                   }
 
                   return null;
@@ -261,9 +249,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   border: OutlineInputBorder(),
                 ),
                 keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                ],
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 validator: (valor) {
                   if (valor == null || valor.trim().isEmpty) {
                     return 'Ingresa la cantidad disponible.';
@@ -287,10 +273,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   border: OutlineInputBorder(),
                 ),
                 items: _unidades.map((unidad) {
-                  return DropdownMenuItem(
-                    value: unidad,
-                    child: Text(unidad),
-                  );
+                  return DropdownMenuItem(value: unidad, child: Text(unidad));
                 }).toList(),
                 onChanged: (valor) {
                   setState(() {
@@ -330,14 +313,10 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                     ? const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save_outlined),
-                label: Text(
-                  _guardando ? 'Guardando...' : 'Guardar producto',
-                ),
+                label: Text(_guardando ? 'Guardando...' : 'Guardar producto'),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),

@@ -186,6 +186,7 @@ void main() {
     'el historial incluye los datos y ordena fecha e ID descendentes',
     () async {
       final nombre = 'Orden historial ${DateTime.now().microsecondsSinceEpoch}';
+      final totalPrevio = await database.obtenerTotalHistorialVentas();
       final id = await crearProducto(nombre: nombre, precio: 3.5, stock: 6);
 
       await database.registrarVenta(
@@ -213,6 +214,7 @@ void main() {
       expect(historial.first['total'], 3.5);
       expect(historial.first['medio_pago'], 'Efectivo');
       expect(await database.totalVendidoEnFecha('2098-04-06'), 10.5);
+      expect(await database.obtenerTotalHistorialVentas(), totalPrevio + 14.0);
     },
   );
 }
