@@ -41,6 +41,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
 
   String? _categoriaSeleccionada;
   String? _unidadSeleccionada;
+
   bool _activo = true;
   bool _guardando = false;
 
@@ -56,8 +57,10 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
       _nombreController.text = producto.nombre;
       _precioController.text = producto.precio.toString();
       _stockController.text = producto.stock.toString();
+
       _categoriaSeleccionada = producto.categoria;
       _unidadSeleccionada = producto.unidadMedida;
+
       _activo = producto.activo;
     } else {
       _categoriaSeleccionada = _categorias.first;
@@ -70,10 +73,15 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
     _nombreController.dispose();
     _precioController.dispose();
     _stockController.dispose();
+
     super.dispose();
   }
 
   Future<void> _guardarProducto() async {
+    if (_guardando) {
+      return;
+    }
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -116,15 +124,16 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
       );
 
       Navigator.pop(context, true);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      debugPrint('ERROR AL GUARDAR PRODUCTO: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'No fue posible guardar el producto. '
-            'Verifica que el nombre no esté registrado.',
-          ),
+        SnackBar(
+          content: Text('Error al guardar: $error'),
+          duration: const Duration(seconds: 8),
         ),
       );
     } finally {
@@ -157,6 +166,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                     : 'Ingresa la información del nuevo producto.',
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
+
               const SizedBox(height: 20),
 
               TextFormField(
@@ -180,6 +190,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   return null;
                 },
               ),
+
               const SizedBox(height: 16),
 
               DropdownButtonFormField<String>(
@@ -208,6 +219,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   return null;
                 },
               ),
+
               const SizedBox(height: 16),
 
               TextFormField(
@@ -237,6 +249,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   return null;
                 },
               ),
+
               const SizedBox(height: 16),
 
               TextFormField(
@@ -263,6 +276,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   return null;
                 },
               ),
+
               const SizedBox(height: 16),
 
               DropdownButtonFormField<String>(
@@ -291,6 +305,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   return null;
                 },
               ),
+
               const SizedBox(height: 12),
 
               SwitchListTile(
@@ -306,6 +321,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   });
                 },
               ),
+
               const SizedBox(height: 24),
 
               ElevatedButton.icon(

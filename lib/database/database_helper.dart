@@ -1,4 +1,3 @@
-
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -9,6 +8,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
 
   static Database? _database;
+  static Future<Database>? _databaseFuture;
 
   DatabaseHelper._init();
 
@@ -17,15 +17,21 @@ class DatabaseHelper {
       return _database!;
     }
 
-    _database = await _initDatabase();
-    return _database!;
+    final databaseFuture = _databaseFuture ??= _initDatabase();
+
+    try {
+      _database = await databaseFuture;
+      return _database!;
+    } catch (_) {
+      if (identical(_databaseFuture, databaseFuture)) {
+        _databaseFuture = null;
+      }
+      rethrow;
+    }
   }
 
   Future<Database> _initDatabase() async {
-    final ruta = join(
-      await getDatabasesPath(),
-      'ventas_piscicola.db',
-    );
+    final ruta = join(await getDatabasesPath(), 'ventas_piscicola.db');
 
     return await openDatabase(
       ruta,
@@ -127,11 +133,7 @@ class DatabaseHelper {
   Future<int> eliminarProducto(int id) async {
     final db = await database;
 
-    return await db.delete(
-      'productos',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('productos', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<Producto>> obtenerProductosParaVenta() async {
@@ -162,10 +164,24 @@ class DatabaseHelper {
         );
       }
 
-      final precioActual =
-          (productos.first['precio'] as num).toDouble();
+      final precioActual = (productos.first['precio'] as num).toDouble();
 
       final totalCalculado = venta.cantidad * precioActual;
+
+      final filasActualizadas = await txn.rawUpdate(
+        '''
+        UPDATE productos
+        SET stock = stock - ?
+        WHERE id = ? AND activo = 1 AND stock >= ?
+        ''',
+        [venta.cantidad, venta.productoId, venta.cantidad],
+      );
+
+      if (filasActualizadas != 1) {
+        throw Exception(
+          'El producto no está disponible o no tiene existencias suficientes.',
+        );
+      }
 
       await txn.insert('ventas', {
         'producto_id': venta.productoId,
@@ -175,15 +191,6 @@ class DatabaseHelper {
         'medio_pago': venta.medioPago,
         'fecha': venta.fecha,
       });
-
-      await txn.rawUpdate(
-        '''
-        UPDATE productos
-        SET stock = stock - ?
-        WHERE id = ?
-        ''',
-        [venta.cantidad, venta.productoId],
-      );
     });
   }
 
