@@ -14,6 +14,8 @@ class VentaProvider extends ChangeNotifier {
 
   double _totalVendidoHoy = 0;
 
+  double _totalHistorialVentas = 0;
+
   List<Map<String, dynamic>> get historialVentas => _historialVentas;
 
   bool get cargando => _cargando;
@@ -22,12 +24,15 @@ class VentaProvider extends ChangeNotifier {
 
   double get totalVendidoHoy => _totalVendidoHoy;
 
+  double get totalHistorialVentas => _totalHistorialVentas;
+
   Future<void> cargarHistorial() async {
     _cargando = true;
     notifyListeners();
 
     try {
       _historialVentas = await _database.obtenerHistorialVentas();
+      _totalHistorialVentas = await _database.obtenerTotalHistorialVentas();
     } finally {
       _cargando = false;
       notifyListeners();

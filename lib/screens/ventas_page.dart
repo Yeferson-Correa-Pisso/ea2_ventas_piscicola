@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -46,9 +45,7 @@ class _VentasPageState extends State<VentasPage> {
   Future<void> _abrirFormularioVenta() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const VentaFormPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const VentaFormPage()),
     );
 
     if (!mounted) return;
@@ -64,27 +61,20 @@ class _VentasPageState extends State<VentasPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.receipt_long_outlined),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    venta['nombre_producto'] as String,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.receipt_long_outlined),
+              title: Text(
+                venta['nombre_producto'] as String,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              trailing: Text(
+                _formatearDinero(venta['total']),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
                 ),
-                Text(
-                  _formatearDinero(venta['total']),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
+              ),
             ),
             const Divider(),
             Text('Cantidad: ${venta['cantidad']}'),
@@ -96,9 +86,7 @@ class _VentasPageState extends State<VentasPage> {
             const SizedBox(height: 5),
             Text('Medio de pago: ${venta['medio_pago']}'),
             const SizedBox(height: 5),
-            Text(
-              'Fecha: ${_formatearFecha(venta['fecha'] as String)}',
-            ),
+            Text('Fecha: ${_formatearFecha(venta['fecha'] as String)}'),
           ],
         ),
       ),
@@ -108,100 +96,97 @@ class _VentasPageState extends State<VentasPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Historial de ventas'),
-      ),
+      appBar: AppBar(title: const Text('Historial de ventas')),
       body: Consumer<VentaProvider>(
         builder: (context, provider, child) {
           if (provider.cargando) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (provider.historialVentas.isEmpty) {
             return RefreshIndicator(
               onRefresh: provider.actualizarInformacion,
-              child: ListView(
-                children: const [
-                  SizedBox(height: 120),
-                  Icon(
-                    Icons.receipt_long_outlined,
-                    size: 60,
-                    color: Colors.grey,
-                  ),
-                  SizedBox(height: 16),
-                  Center(
-                    child: Text(
-                      'Todavía no hay ventas registradas.',
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemCount: 1,
+                itemBuilder: (context, index) {
+                  return const SizedBox(
+                    height: 320,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.receipt_long_outlined,
+                          size: 60,
+                          color: Colors.grey,
+                        ),
+                        SizedBox(height: 16),
+                        Text('Todavía no hay ventas registradas.'),
+                        SizedBox(height: 8),
+                        Text('Las ventas que realices aparecerán aquí.'),
+                      ],
                     ),
-                  ),
-                  SizedBox(height: 8),
-                  Center(
-                    child: Text(
-                      'Las ventas que realices aparecerán aquí.',
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
             );
           }
 
-          final totalVentas = provider.historialVentas.fold<double>(
-            0,
-            (suma, venta) =>
-                suma + (venta['total'] as num).toDouble(),
-          );
-
           return RefreshIndicator(
             onRefresh: provider.actualizarInformacion,
-            child: ListView(
+            child: ListView.builder(
               padding: const EdgeInsets.all(16),
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Resumen del historial',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+              itemCount: provider.historialVentas.length + 2,
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Resumen del historial',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Ventas registradas: '
-                          '${provider.historialVentas.length}',
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Total vendido: '
-                          '${_formatearDinero(totalVentas)}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                          const SizedBox(height: 12),
+                          Text(
+                            'Ventas registradas: '
+                            '${provider.historialVentas.length}',
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 6),
+                          Text(
+                            'Total vendido: '
+                            '${_formatearDinero(provider.totalHistorialVentas)}',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Ventas realizadas',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...provider.historialVentas.map(
-                  (venta) => _construirVenta(venta),
-                ),
-              ],
+                  );
+                }
+
+                if (index == 1) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      'Ventas realizadas',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  );
+                }
+
+                return _construirVenta(provider.historialVentas[index - 2]);
+              },
             ),
           );
         },
